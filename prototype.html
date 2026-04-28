@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mumzworld — Rainbow Arch Play Gym</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #fdf8f5; color: #2d2d2d; }
+
+  /* ── NAV ── */
+  nav { background: #fff; border-bottom: 1px solid #f0e6e0; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { font-size: 22px; font-weight: 700; color: #e84393; letter-spacing: -0.5px; }
+  .nav-links { display: flex; gap: 20px; font-size: 13px; color: #888; }
+
+  /* ── PRODUCT PAGE ── */
+  .page { max-width: 960px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .product-img { background: #fff; border-radius: 16px; border: 1px solid #f0e6e0; display: flex; align-items: center; justify-content: center; height: 380px; font-size: 80px; }
+  .product-info h1 { font-size: 20px; font-weight: 600; line-height: 1.4; margin-bottom: 8px; }
+  .brand { font-size: 13px; color: #e84393; margin-bottom: 12px; }
+  .rating { font-size: 13px; color: #888; margin-bottom: 16px; }
+  .price { font-size: 28px; font-weight: 700; color: #e84393; margin-bottom: 4px; }
+  .price-sub { font-size: 12px; color: #aaa; margin-bottom: 20px; }
+  .btn-cart { width: 100%; background: #e84393; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 10px; }
+  .btn-wish { width: 100%; background: #fff; color: #e84393; border: 1.5px solid #e84393; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .spec-block { margin-top: 24px; border-top: 1px solid #f0e6e0; padding-top: 16px; }
+  .spec-block h3 { font-size: 13px; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 10px; }
+  .spec-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #faf0ec; }
+  .spec-label { color: #888; }
+  .spec-val { font-weight: 500; color: #2d2d2d; }
+  .badge { display: inline-block; background: #fef0f7; color: #e84393; font-size: 11px; padding: 3px 8px; border-radius: 20px; margin-right: 4px; }
+
+  /* ── WIDGET ── */
+  #widget { position: fixed; bottom: 24px; right: 24px; z-index: 999; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  #widget-bubble { background: #e84393; color: #fff; border-radius: 24px; padding: 12px 18px; font-size: 14px; font-weight: 500; cursor: pointer; box-shadow: 0 4px 20px rgba(232,67,147,0.35); display: flex; align-items: center; gap: 8px; }
+  #widget-bubble:hover { background: #c73080; }
+  #chat-panel { display: none; width: 340px; background: #fff; border-radius: 20px; box-shadow: 0 8px 40px rgba(0,0,0,0.15); overflow: hidden; margin-bottom: 12px; }
+  #chat-header { background: #e84393; color: #fff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  #chat-header-left h4 { font-size: 14px; font-weight: 600; }
+  #chat-header-left p { font-size: 11px; opacity: 0.85; margin-top: 1px; }
+  #lang-toggle { background: rgba(255,255,255,0.2); border: none; color: #fff; font-size: 11px; padding: 4px 10px; border-radius: 20px; cursor: pointer; font-weight: 500; }
+  #lang-toggle:hover { background: rgba(255,255,255,0.35); }
+  #chat-close { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; padding: 0 4px; }
+  #chat-messages { height: 300px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 85%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.55; }
+  .msg-ai { background: #fdf0f7; color: #2d2d2d; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .msg-user { background: #e84393; color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .msg-typing { background: #fdf0f7; align-self: flex-start; padding: 12px 16px; }
+  .dots span { display: inline-block; width: 6px; height: 6px; background: #e84393; border-radius: 50%; margin: 0 2px; animation: bounce 1.2s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+  #chat-input-row { border-top: 1px solid #f0e6e0; display: flex; padding: 10px 12px; gap: 8px; background: #fff; }
+  #chat-input { flex: 1; border: 1px solid #f0e6e0; border-radius: 20px; padding: 9px 14px; font-size: 13px; outline: none; font-family: inherit; }
+  #chat-input:focus { border-color: #e84393; }
+  #chat-send { background: #e84393; color: #fff; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+  #chat-send:hover { background: #c73080; }
+  #api-warning { background: #fff8e6; border: 1px solid #ffd166; border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #7a5c00; margin-bottom: 12px; display: none; }
+  #api-key-row { display: flex; gap: 6px; margin-top: 8px; }
+  #api-key-input { flex: 1; border: 1px solid #ffd166; border-radius: 8px; padding: 6px 10px; font-size: 12px; outline: none; }
+  #api-key-save { background: #e84393; color: #fff; border: none; border-radius: 8px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+
+  @media (max-width: 700px) {
+    .page { grid-template-columns: 1fr; }
+    #chat-panel { width: 310px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">mumzworld</div>
+  <div class="nav-links">
+    <span>Baby</span><span>Toddler</span><span>Mom</span><span>Brands</span>
+  </div>
+</nav>
+
+<!-- PRODUCT PAGE -->
+<div class="page">
+  <div class="product-img">🌈</div>
+
+  <div class="product-info">
+    <div class="brand">Tiny Love</div>
+    <h1>Rainbow Arch Baby Play Gym with Hanging Toys & Tummy Time Mat</h1>
+    <div class="rating">⭐ 4.6 (284 reviews)</div>
+    <div class="price">AED 189</div>
+    <div class="price-sub">Free delivery on orders over AED 100</div>
+    <span class="badge">Bestseller</span>
+    <span class="badge">In Stock</span>
+    <span class="badge">Free Returns</span>
+    <br><br>
+    <button class="btn-cart">Add to Cart</button>
+    <button class="btn-wish">♡ Save to Wishlist</button>
+
+    <div class="spec-block">
+      <h3>Product Details</h3>
+      <div class="spec-row"><span class="spec-label">Age Range</span><span class="spec-val">0–12 months</span></div>
+      <div class="spec-row"><span class="spec-label">Material</span><span class="spec-val">BPA-free plastic, cotton mat</span></div>
+      <div class="spec-row"><span class="spec-label">Safety Cert</span><span class="spec-val">EN71, ASTM F963</span></div>
+      <div class="spec-row"><span class="spec-label">Machine Washable</span><span class="spec-val">Mat only — 30°C</span></div>
+      <div class="spec-row"><span class="spec-label">Hanging Toys</span><span class="spec-val">5 detachable sensory toys</span></div>
+      <div class="spec-row"><span class="spec-label">Weight Limit</span><span class="spec-val">Up to 11 kg</span></div>
+      <div class="spec-row"><span class="spec-label">Choking Hazard</span><span class="spec-val">Toys suitable 0m+, no small parts</span></div>
+      <div class="spec-row"><span class="spec-label">Allergen Info</span><span class="spec-val">Not specified in product data</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- WIDGET -->
+<div id="widget">
+  <!-- API Key Warning -->
+  <div id="api-warning">
+    <strong>Demo mode:</strong> Add your Claude API key to get real AI responses.
+    <div id="api-key-row">
+      <input id="api-key-input" type="password" placeholder="sk-ant-...">
+      <button id="api-key-save" onclick="saveKey()">Save</button>
+    </div>
+  </div>
+
+  <div id="chat-panel">
+    <div id="chat-header">
+      <div id="chat-header-left">
+        <h4>✨ Is this right for your baby?</h4>
+        <p>Ask me anything about this product</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="lang-toggle" onclick="toggleLang()">🌐 AR</button>
+        <button id="chat-close" onclick="toggleChat()">✕</button>
+      </div>
+    </div>
+    <div id="chat-messages">
+      <div class="msg msg-ai" id="greeting-msg">
+        Hi there! 👋 I can help you figure out if this play gym is the right fit for your baby. How old is your little one?
+      </div>
+    </div>
+    <div id="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Type your question..." onkeydown="if(event.key==='Enter') sendMessage()">
+      <button id="chat-send" onclick="sendMessage()">↑</button>
+    </div>
+  </div>
+
+  <div id="widget-bubble" onclick="toggleChat()">
+    <span>💬</span> Is this right for my baby?
+  </div>
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const PRODUCT_SPEC = `
+Product: Rainbow Arch Baby Play Gym with Hanging Toys & Tummy Time Mat
+Brand: Tiny Love
+Price: AED 189
+Age Range: 0–12 months
+Material: BPA-free plastic, cotton mat
+Safety Certifications: EN71 (European toy safety), ASTM F963 (US toy safety)
+Machine Washable: Mat only, 30°C gentle cycle
+Hanging Toys: 5 detachable sensory toys (rattle, mirror, crinkle star, soft lion, teether ring)
+Weight Limit: Up to 11 kg
+Choking Hazard Note: All toys suitable from 0 months, no detachable small parts
+Allergen Information: NOT SPECIFIED in product data
+Tummy Time Feature: Yes — padded mat with raised arch for support
+Foldable: Yes — folds flat for storage
+`.trim();
+
+const SYSTEM_PROMPT_EN = `You are an AI assistant embedded on a Mumzworld product page. Your ONLY job is to help mothers decide if THIS specific product is right for their baby.
+
+STRICT RULES:
+1. Base your answer ONLY on the product spec below. Never use general knowledge about the product category to fill in gaps.
+2. If the spec doesn't contain information needed to answer, say so honestly. Do not guess or hallucinate.
+3. If the question is medical (allergies, developmental delays, health conditions, illness), redirect warmly to a paediatrician. You can still share what the spec says.
+4. If the mother hasn't mentioned her baby's age and the question requires it, ask for the age first.
+5. Keep responses under 4 sentences. Warm, practical, never condescending.
+6. Do NOT start with "Based on the product specifications provided." Just answer like a knowledgeable friend.
+7. Lead with the answer (yes/no/it depends), then the brief reasoning.
+
+PRODUCT SPEC:
+${PRODUCT_SPEC}`;
+
+const SYSTEM_PROMPT_AR = `أنتِ مساعدة ذكاء اصطناعي داخل صفحة منتج على موقع Mumzworld. مهمتك الوحيدة هي مساعدة الأمهات في معرفة إذا كان هذا المنتج مناسباً لطفلهن.
+
+القواعد الصارمة:
+١. اعتمدي فقط على مواصفات المنتج المذكورة أدناه. لا تخمني أو تضيفي معلومات من عندك.
+٢. إذا ما كانت المواصفات تحتوي على المعلومة اللي تحتاجينها، قولي ذلك بصراحة. لا تخترعي إجابة.
+٣. إذا كان السؤال طبياً (حساسية، تأخر نمو، مشاكل صحية)، وجهي الأم بلطف للطبيب.
+٤. إذا ما ذكرت الأم عمر طفلها والسؤال يحتاجه، اسأليها أولاً.
+٥. ردودك تكون قصيرة — ٣-٤ جمل بالكثير. دافئة وعملية.
+٦. اكتبي بالعربية الخليجية الطبيعية — كأنك تراسلين صديقتك. مو عربي فصحى رسمي.
+   استخدمي كلمات مثل: "إن شاء الله"، "زين"، "طفلتك"، "راح"، "مناسبة لها"، "ما يصير"
+٧. ابدأي بالإجابة المباشرة (نعم / لا / يعتمد)، ثم السبب.
+
+مواصفات المنتج:
+${PRODUCT_SPEC}`;
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let chatOpen = false;
+let currentLang = 'en';
+let conversationHistory = [];
+let apiKey = localStorage.getItem('mwz_api_key') || '';
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+window.onload = () => {
+  if (!apiKey) {
+    document.getElementById('api-warning').style.display = 'block';
+  }
+};
+
+function saveKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (val) {
+    apiKey = val;
+    localStorage.setItem('mwz_api_key', val);
+    document.getElementById('api-warning').style.display = 'none';
+    addMessage('ai', currentLang === 'en'
+      ? '✅ API key saved! I\'m ready to help. How old is your baby?'
+      : '✅ تم حفظ المفتاح! جاهزة أساعدك. كم عمر طفلتك؟');
+  }
+}
+
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-panel').style.display = chatOpen ? 'flex' : 'none';
+  document.getElementById('chat-panel').style.flexDirection = 'column';
+  if (chatOpen) document.getElementById('chat-input').focus();
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'ar' : 'en';
+  const btn = document.getElementById('lang-toggle');
+  const greet = document.getElementById('greeting-msg');
+  const input = document.getElementById('chat-input');
+
+  if (currentLang === 'ar') {
+    btn.textContent = '🌐 EN';
+    greet.textContent = 'أهلاً! 👋 أقدر أساعدك تعرفين إذا كانت هذي اللعبة مناسبة لطفلتك. كم عمرها؟';
+    input.placeholder = 'اكتبي سؤالك هنا...';
+    input.dir = 'rtl';
+    document.getElementById('chat-messages').dir = 'rtl';
+  } else {
+    btn.textContent = '🌐 AR';
+    greet.textContent = 'Hi there! 👋 I can help you figure out if this play gym is the right fit for your baby. How old is your little one?';
+    input.placeholder = 'Type your question...';
+    input.dir = 'ltr';
+    document.getElementById('chat-messages').dir = 'ltr';
+  }
+  conversationHistory = [];
+}
+
+// ── MESSAGES ──────────────────────────────────────────────────────────────
+function addMessage(role, text) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg msg-${role}`;
+  div.textContent = text;
+  if (currentLang === 'ar') div.dir = 'rtl';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg msg-typing';
+  div.id = 'typing-indicator';
+  div.innerHTML = '<div class="dots"><span></span><span></span><span></span></div>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+// ── MOCK RESPONSES (no API key) ────────────────────────────────────────────
+function getMockResponse(message) {
+  const msg = message.toLowerCase();
+  const isAr = currentLang === 'ar';
+
+  if (msg.includes('4 month') || msg.includes('four month') || msg.includes('٤ أشهر') || msg.includes('اربع أشهر')) {
+    return isAr
+      ? 'آه، مناسبة إن شاء الله! هذي اللعبة تبدأ من الولادة، فطفلتك بعمر ٤ أشهر راح تستفيد منها زين. الألوان والألعاب المعلقة تحفز بصرها وهي في هالمرحلة. المواد خالية من BPA والحصيرة تغسل بالغسالة. 💛'
+      : 'Yes, this play gym is a great fit for a 4-month-old! It\'s designed from birth, so she\'s at a perfect age to start tracking the hanging toys and building visual focus. The mat is BPA-free and machine washable. 😊';
+  }
+  if (msg.includes('allerg') || msg.includes('eczema') || msg.includes('حساسية') || msg.includes('جلدية')) {
+    return isAr
+      ? 'سؤال مهم! المواصفات تقول المواد خالية من BPA، لكن ما فيه معلومات عن اختبارات البشرة الحساسة تحديداً. لو عندها حساسية جلدية، يفضل تسألي الدكتور أول قبل الاستخدام. 🌸'
+      : 'Great question! The spec confirms BPA-free materials, but allergen testing for sensitive skin isn\'t listed in the product data. If your baby has eczema or skin sensitivities, I\'d check with your paediatrician before the first use — I don\'t want to guess on something this important. 💛';
+  }
+  if (msg.includes('safe') || msg.includes('chok') || msg.includes('آمن') || msg.includes('خطر')) {
+    return isAr
+      ? 'نعم، آمنة! اللعبة معتمدة بشهادات EN71 وASTM F963 — وهذي أعلى معايير سلامة الألعاب. كل الألعاب المعلقة مناسبة من الولادة وما فيها قطع صغيرة. ✅'
+      : 'Yes, it\'s well-certified! The gym carries EN71 (European) and ASTM F963 (US) safety certifications. All hanging toys are rated safe from birth with no detachable small parts. ✅';
+  }
+  if (msg.includes('wash') || msg.includes('clean') || msg.includes('غسل') || msg.includes('تنظيف')) {
+    return isAr
+      ? 'الحصيرة تغسل في الغسالة على ٣٠ درجة دورة لطيفة — هذا شيء مهم مع الأطفال الصغار! الألعاب البلاستيكية تمسحينها بقماش رطب فقط. 🧺'
+      : 'The mat is machine washable at 30°C on a gentle cycle — super handy with little ones! The plastic toys should just be wiped with a damp cloth, not fully submerged. 🧺';
+  }
+
+  return isAr
+    ? 'سؤال حلو! بناءً على المواصفات اللي عندي، أقدر أقول إن هذي اللعبة مناسبة من الولادة لغاية ١٢ شهر. تبين تخبريني عمر طفلتك حتى أعطيك جواب أدق؟ 💛'
+    : 'Good question! Based on what I have here, this play gym is designed for 0–12 months. Could you tell me your baby\'s age so I can give you a more specific answer? 😊';
+}
+
+// ── SEND MESSAGE ──────────────────────────────────────────────────────────
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage('user', text);
+  input.value = '';
+  showTyping();
+
+  conversationHistory.push({ role: 'user', content: text });
+
+  if (!apiKey) {
+    await new Promise(r => setTimeout(r, 900));
+    hideTyping();
+    const mockReply = getMockResponse(text);
+    addMessage('ai', mockReply);
+    conversationHistory.push({ role: 'assistant', content: mockReply });
+    return;
+  }
+
+  try {
+    const systemPrompt = currentLang === 'ar' ? SYSTEM_PROMPT_AR : SYSTEM_PROMPT_EN;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 300,
+        system: systemPrompt,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    hideTyping();
+
+    if (data.error) {
+      const errMsg = currentLang === 'ar'
+        ? 'عذراً، صار خطأ تقني. حاولي مرة ثانية. 🙏'
+        : 'Sorry, there was a technical issue. Please try again. 🙏';
+      addMessage('ai', errMsg);
+      return;
+    }
+
+    const reply = data.content[0].text;
+    addMessage('ai', reply);
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+  } catch (err) {
+    hideTyping();
+    await new Promise(r => setTimeout(r, 400));
+    const mockReply = getMockResponse(text);
+    addMessage('ai', mockReply);
+    conversationHistory.push({ role: 'assistant', content: mockReply });
+  }
+}
+</script>
+</body>
+</html>
